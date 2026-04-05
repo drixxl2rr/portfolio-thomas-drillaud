@@ -10,12 +10,12 @@ import CodeRain from '../UI/CodeRain'
 gsap.registerPlugin(ScrollTrigger)
 
 const hardSkills = [
-  { name: 'Social Media & Content Strategy', level: 92 },
-  { name: 'Marketing Opérationnel', level: 88 },
-  { name: 'Production Video & Montage', level: 85 },
-  { name: 'Communication 360', level: 90 },
-  { name: 'Événementiel B2B', level: 82 },
-  { name: 'Analyse KPIs & Reporting', level: 80 },
+  { name: 'Social Media & Content Strategy', level: 85 },
+  { name: 'Marketing Opérationnel', level: 80 },
+  { name: 'Production Vidéo & Montage', level: 75 },
+  { name: 'Communication 360', level: 80 },
+  { name: 'Événementiel B2B', level: 70 },
+  { name: 'Analyse KPIs & Reporting', level: 70 },
 ]
 
 const softSkills = [

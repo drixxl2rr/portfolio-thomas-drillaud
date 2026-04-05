@@ -127,12 +127,12 @@ export default function Hero() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 2, duration: 1 }}
-          className="mb-10 px-4"
+          className="mb-10 px-4 glass rounded-2xl py-5 px-8 border border-neon/20 max-w-2xl mx-auto"
         >
-          <p className="font-space text-sm sm:text-base md:text-lg text-white neon-glow leading-relaxed">
-            En recherche d'alternance pour septembre 2026
+          <p className="font-syne text-lg sm:text-xl md:text-2xl font-bold text-white neon-glow leading-relaxed">
+            En recherche d'alternance — Septembre 2026
           </p>
-          <p className="font-space text-sm sm:text-base md:text-lg text-neon font-semibold">
+          <p className="font-syne text-base sm:text-lg md:text-xl text-neon font-semibold mt-1">
             Master of Science Communication Digitale, Influence & Nouvelles Réalités
           </p>
         </motion.div>
