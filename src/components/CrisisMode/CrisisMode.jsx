@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { AlertTriangle, Gift, X, ChevronRight, Mail, FileText, Zap, Shield, Eye, Radio, Keyboard, Send } from 'lucide-react'
+import { AlertTriangle, Gift, X, ChevronRight, Mail, FileText, Zap, Shield, Eye, Radio } from 'lucide-react'
 
 // ===== SCENARIO DATA =====
 const crisisSteps = [
@@ -166,76 +166,69 @@ function FeedbackPanel({ feedback, quality, onNext, isLast }) {
   )
 }
 
-// ===== PHASE 3 - TYPING CHALLENGE =====
-const positiveKeywords = [
-  'transparence', 'transparent', 'honnet', 'sincer', 'authenti',
-  'video', 'direct', 'live', 'story', 'stories',
-  'excuse', 'desole', 'pardon', 'reconn',
-  'communaute', 'audience', 'client', 'ecoute',
-  'social', 'tiktok', 'instagram', 'reseaux',
-  'empathi', 'humain', 'proxim', 'confiance',
-  'equipe', 'collabor', 'ensemble',
-  'rapide', 'react', 'vite', 'immediat',
-  'solution', 'resolv', 'repondre', 'action',
-  'contenu', 'message', 'communiqu',
+// ===== PHASE 3 - SPEED MATCHING =====
+const matchingWords = [
+  { word: 'Transparence', correct: true },
+  { word: 'Ignorer le problème', correct: false },
+  { word: 'Vidéo en direct', correct: true },
+  { word: 'Supprimer les commentaires', correct: false },
+  { word: 'Empathie', correct: true },
+  { word: 'Communiqué PDF', correct: false },
+  { word: 'Réactivité', correct: true },
+  { word: 'Attendre que ça passe', correct: false },
+  { word: 'Écouter la communauté', correct: true },
+  { word: 'Accuser les clients', correct: false },
+  { word: 'Stories Instagram', correct: true },
+  { word: 'Menacer l\'influenceur', correct: false },
 ]
 
-function TypingChallenge({ onComplete, currentXp }) {
-  const [userText, setUserText] = useState('')
-  const [submitted, setSubmitted] = useState(false)
-  const [score, setScore] = useState(0)
+function SpeedMatching({ onComplete, currentXp }) {
+  const [remaining, setRemaining] = useState(() =>
+    [...matchingWords].sort(() => Math.random() - 0.5)
+  )
+  const [correctCount, setCorrectCount] = useState(0)
+  const [wrongCount, setWrongCount] = useState(0)
+  const [lastClick, setLastClick] = useState(null) // { word, correct, wasRight }
+  const [done, setDone] = useState(false)
   const [feedback, setFeedback] = useState('')
-  const [feedbackDone, setFeedbackDone] = useState(false)
-  const inputRef = useRef(null)
-  const { displayed: feedbackText, done: typeDone } = useTypewriter(feedback, 20, submitted)
+  const { displayed: feedbackText, done: feedbackDone } = useTypewriter(feedback, 20, done)
 
-  useEffect(() => {
-    if (typeDone && submitted) setFeedbackDone(true)
-  }, [typeDone, submitted])
+  const handleClick = (item) => {
+    const wasRight = item.correct
+    setLastClick({ word: item.word, correct: item.correct, wasRight })
 
-  useEffect(() => {
-    if (inputRef.current) inputRef.current.focus()
-  }, [])
-
-  const handleSubmit = () => {
-    if (userText.trim().length < 10) return
-
-    const normalized = userText.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    let matches = 0
-    const found = []
-
-    for (const kw of positiveKeywords) {
-      if (normalized.includes(kw)) {
-        matches++
-        found.push(kw)
-      }
+    if (wasRight) {
+      setCorrectCount((c) => c + 1)
+    } else {
+      setWrongCount((c) => c + 1)
     }
 
-    let earnedXp = 0
+    setRemaining((prev) => prev.filter((w) => w.word !== item.word))
+  }
+
+  useEffect(() => {
+    if (remaining.length > 0) return
+    const score = correctCount
+    let xpEarned = 0
     let fb = ''
 
-    if (matches >= 5) {
-      earnedXp = Math.min(100 - currentXp, 50)
-      fb = "Excellent reflexe de communicant ! Vous avez identifie les bons leviers : transparence, proximite, reactivite sur les reseaux. C'est exactement cette vision strategique que Thomas applique au quotidien — savoir reagir vite, avec le bon ton, sur le bon canal. Un vrai reflexe de professionnel de la communication."
-    } else if (matches >= 3) {
-      earnedXp = Math.min(100 - currentXp, 30)
-      fb = "Bonne approche ! Vous avez touche quelques points cles. Thomas aurait aussi pense a utiliser la video pour humaniser la reponse, a impliquer la communaute et a agir rapidement sur les bons canaux. C'est cette capacite a penser strategie globale qui fait sa force en communication."
+    if (score >= 5) {
+      xpEarned = Math.min(100 - currentXp, 50)
+      fb = "Parfait ! Vous avez identifié les bons réflexes de communication de crise. Transparence, réactivité, empathie, vidéo et écoute de la communauté — c'est exactement la méthode que Thomas applique au quotidien dans sa gestion des réseaux sociaux."
+    } else if (score >= 3) {
+      xpEarned = Math.min(100 - currentXp, 30)
+      fb = "Pas mal ! Vous avez repéré plusieurs bonnes pratiques. En communication de crise, Thomas mise toujours sur la transparence et la proximité avec l'audience plutôt que sur le silence ou la suppression."
     } else {
-      earnedXp = Math.min(100 - currentXp, 20)
-      fb = "Merci pour votre reponse ! En communication de crise, les cles sont : la transparence, la reactivite, le choix du bon canal (la ou se trouve l'audience), et l'empathie. Thomas a developpe ces reflexes au fil de ses experiences en communication 360 et social media."
+      xpEarned = Math.min(100 - currentXp, 20)
+      fb = "La communication de crise, c'est tout un art ! Les clés : transparence, réactivité, empathie et présence sur les bons canaux. Thomas a développé ces réflexes au fil de ses expériences."
     }
 
-    setScore(earnedXp)
-    setSubmitted(true)
+    setDone(true)
     setFeedback(fb)
-  }
 
-  const handleKeyDown = (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault()
-      handleSubmit()
-    }
-  }
+    // Store xp for later
+    window.__crisisPhase3Xp = xpEarned
+  }, [remaining, correctCount, currentXp])
 
   return (
     <motion.div
@@ -245,86 +238,74 @@ function TypingChallenge({ onComplete, currentXp }) {
     >
       <div className="flex items-center gap-3 mb-6">
         <span className="px-3 py-1 rounded-full bg-red-500/10 border border-red-500/30 font-michroma text-[9px] tracking-widest text-red-400">
-          ÉTAPE 3/3 — VOTRE TOUR
+          ÉTAPE 3/3 — SPEED MATCHING
         </span>
-        <Keyboard className="w-4 h-4 text-red-400/50" />
       </div>
 
       <h3 className="font-syne text-xl md:text-2xl font-bold text-red-400 mb-4">
-        PHASE 3 — À VOUS DE JOUER
+        PHASE 3 — RÉFLEXES DE CRISE
       </h3>
 
       <div className="glass rounded-xl p-5 mb-6 border border-red-500/10">
         <p className="font-space text-sm text-white/70 leading-relaxed">
-          Situation : Un de vos produits phare est en rupture de stock depuis une semaine.
-          Les clients se plaignent en masse sur Instagram et Google. Un influenceur local
-          avec 50 000 abonnés vient de publier un post negatif.
-          <br /><br />
-          <span className="text-red-400 font-semibold">Redigez en quelques lignes votre plan d'action communication.</span>
-          {' '}Quels canaux ? Quel ton ? Quelles actions concrétes ?
+          <span className="text-red-400 font-semibold">Cliquez uniquement sur les bonnes pratiques</span> de communication de crise.
+          Évitez les mauvais réflexes !
         </p>
       </div>
 
-      {!submitted ? (
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-        >
-          <textarea
-            ref={inputRef}
-            value={userText}
-            onChange={(e) => setUserText(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder="Tapez votre stratégie de communication ici..."
-            rows={5}
-            className="w-full bg-white/[0.03] border border-glass-border rounded-xl px-5 py-4 text-sm font-space text-white placeholder:text-white/20 focus:outline-none focus:border-red-500/30 transition-colors resize-none"
-            style={{ cursor: 'text' }}
-          />
-          <div className="flex items-center justify-between mt-3">
-            <span className="font-mono text-[10px] text-white/20">
-              {userText.length > 0 ? `${userText.length} caractères` : 'Appuyez sur Entrée pour valider'}
-            </span>
-            <button
-              onClick={handleSubmit}
-              disabled={userText.trim().length < 10}
-              className="flex items-center gap-2 px-5 py-2 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 hover:bg-red-500/20 transition-all font-space text-sm disabled:opacity-30"
+      {/* Score bar */}
+      <div className="flex items-center gap-4 mb-6">
+        <div className="flex items-center gap-2">
+          <span className="w-3 h-3 rounded-full bg-green-400" />
+          <span className="font-mono text-xs text-green-400">{correctCount} bonnes</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="w-3 h-3 rounded-full bg-red-400" />
+          <span className="font-mono text-xs text-red-400">{wrongCount} erreurs</span>
+        </div>
+        <span className="font-mono text-[10px] text-white/20 ml-auto">
+          {remaining.length} restant{remaining.length > 1 ? 's' : ''}
+        </span>
+      </div>
+
+      {!done ? (
+        <div className="grid grid-cols-2 gap-3">
+          {remaining.map((item, i) => (
+            <motion.button
+              key={item.word}
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: i * 0.05 }}
+              onClick={() => handleClick(item)}
+              className="glass rounded-xl p-4 text-left border border-white/5 hover:border-white/20 hover:bg-white/[0.03] transition-all group"
               data-cursor="pointer"
             >
-              Valider
-              <Send className="w-4 h-4" />
-            </button>
-          </div>
-        </motion.div>
+              <span className="font-space text-sm text-white/70 group-hover:text-white transition-colors">
+                {item.word}
+              </span>
+            </motion.button>
+          ))}
+        </div>
       ) : (
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          {/* User's answer recap */}
-          <div className="glass rounded-xl p-4 mb-4 border border-white/5">
-            <span className="font-michroma text-[9px] text-white/30 tracking-widest">VOTRE RÉPONSE</span>
-            <p className="font-space text-xs text-white/50 mt-2 leading-relaxed">{userText}</p>
-          </div>
-
-          {/* Score */}
-          <div className="rounded-xl border border-green-400/30 bg-green-400/5 p-5">
-            {score >= 30 && (
-              <span className="font-michroma text-[9px] tracking-widest text-green-400">
-                BONNE APPROCHE
-              </span>
-            )}
-            <p className="font-space text-sm text-white/80 leading-relaxed mt-2 min-h-[80px]">
+          {/* Result */}
+          <div className="glass rounded-xl p-5 mb-4 border border-green-400/20 bg-green-400/5">
+            <div className="flex items-center gap-3 mb-3">
+              <span className="font-syne text-2xl font-bold text-green-400">{correctCount}/6</span>
+              <span className="font-space text-sm text-white/50">bonnes pratiques identifiées</span>
+            </div>
+            <p className="font-space text-sm text-white/80 leading-relaxed min-h-[60px]">
               {feedbackText}
               {!feedbackDone && <span className="inline-block w-2 h-4 bg-green-400/60 ml-0.5 animate-pulse" />}
             </p>
-            <div className="flex items-center gap-2 mt-3">
-              <span className="font-mono text-xs text-green-400">+{score} XP</span>
-            </div>
             {feedbackDone && (
               <motion.button
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                onClick={() => onComplete(score)}
+                onClick={() => onComplete(window.__crisisPhase3Xp || 20)}
                 className="mt-4 flex items-center gap-2 px-5 py-2 rounded-lg bg-green-500/10 border border-green-500/20 text-green-400 hover:bg-green-500/20 transition-all font-space text-sm"
                 data-cursor="pointer"
               >
@@ -335,6 +316,25 @@ function TypingChallenge({ onComplete, currentXp }) {
           </div>
         </motion.div>
       )}
+
+      {/* Flash feedback on click */}
+      <AnimatePresence>
+        {lastClick && (
+          <motion.div
+            key={lastClick.word}
+            initial={{ opacity: 1, y: 0 }}
+            animate={{ opacity: 0, y: -30 }}
+            transition={{ duration: 0.8 }}
+            className={`fixed bottom-32 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full font-space text-sm z-[200] ${
+              lastClick.wasRight
+                ? 'bg-green-400/20 text-green-400'
+                : 'bg-red-400/20 text-red-400'
+            }`}
+          >
+            {lastClick.wasRight ? '✓ Bonne pratique !' : '✗ Mauvais réflexe'}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
   )
 }
@@ -691,7 +691,7 @@ export default function CrisisMode() {
 
               {/* Typing challenge phase */}
               {phase === 'typing' && (
-                <TypingChallenge onComplete={handleTypingComplete} currentXp={xp} />
+                <SpeedMatching onComplete={handleTypingComplete} currentXp={xp} />
               )}
 
               {/* Reward phase */}
